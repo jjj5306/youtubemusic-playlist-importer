@@ -124,25 +124,36 @@ def read_artist_file(path: str) -> list[dict]:
     return specs
 
 
-def apply_excludes(spec: dict, releases: list[dict]) -> list[dict]:
-    """Drop excluded releases and songs before duplicates are worked out, as if
-    they were never released. Returns the releases left."""
-    def hit(text, pattern):
-        return pattern.casefold() in text.casefold()
+def title_matcher(pattern: str, titles: list[str]):
+    """Match titles against a pattern from the artist list. An exact title
+    (ignoring case) wins; otherwise a part of the title is enough. So `1`
+    hits only the release named "1" when there is one."""
+    pattern = pattern.casefold()
+    if any(t.casefold() == pattern for t in titles):
+        return lambda text: text.casefold() == pattern
+    return lambda text: pattern in text.casefold()
 
+
+def apply_excludes(spec: dict, releases: list[dict]) -> list[dict]:
+    """Drop excluded releases and songs after duplicates are worked out, so a
+    song left out with its album does not come back from a pre-release single.
+    Returns the releases left."""
+    rel_hit = {e["line"]: title_matcher(e["release"], [r["title"] for r in releases]) for e in spec["exclude"]}
     used = set()
     left = []
     for r in releases:
         r["excluded"] = []
-        rules = [e for e in spec["exclude"] if hit(r["title"], e["release"])]
+        rules = [e for e in spec["exclude"] if rel_hit[e["line"]](r["title"])]
         if any(not e["track"] for e in rules):
             used |= {e["line"] for e in rules if not e["track"]}
             continue
+        trk_hit = {e["line"]: title_matcher(e["track"], [t["title"] for t in r["tracks"]]) for e in rules}
         for t in r["tracks"]:
-            match = [e for e in rules if hit(t["title"], e["track"])]
+            match = [e for e in rules if trk_hit[e["line"]](t["title"])]
             used |= {e["line"] for e in match}
-            (r["excluded"] if match else []).append(t)
-        r["tracks"] = [t for t in r["tracks"] if t not in r["excluded"]]
+            if match and t in r["kept"]:
+                r["excluded"].append(t)
+        r["kept"] = [t for t in r["kept"] if t not in r["excluded"]]
         left.append(r)
     for e in spec["exclude"]:
         if e["line"] not in used:
@@ -329,12 +340,14 @@ def plan_artist(auth, spec: dict, include_singles: bool) -> dict:
     for a in found:
         releases += collect_releases(yt, a["browseId"], include_singles)
     if spec["only"]:
-        releases = [r for r in releases if any(o.casefold() in r["title"].casefold() for o in spec["only"])]
+        titles = [r["title"] for r in releases]
+        hits = [title_matcher(o, titles) for o in spec["only"]]
+        releases = [r for r in releases if any(hit(r["title"]) for hit in hits)]
     for r in releases:
         r["tracks"] = album_tracks(yt, r["browseId"])
-    releases = apply_excludes(spec, releases)
     releases = sort_releases(yt, releases)
     filter_tracks(releases)
+    releases = apply_excludes(spec, releases)
     return {**spec, "found": [a["artist"] for a in found], "releases": releases}
 
 

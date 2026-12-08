@@ -1,12 +1,32 @@
 # python album_playlist.py "인디밴드" -f 인디밴드.txt
 고고학
+  - LISTEN & DISCOVER Gogohawk LIVE
 술탄 오브 더 디스코
   - Waiting For Your Calling Back
+  - I've Got a Hottie Little Sister
+  - Tang Tang Ball
+  - Weh eh eh
+  - SQ
 라쿠나
   - 결혼의 완성 Original Sound Track Part.5
+  - Garden
+  - CAKE
+  - Dancing In the Rain (Wendy Wander Remake)
+  - I Want To Be With You
+  - anemoia
 맥거핀
   - 퐁 (Pond)
+  - Highway > take
+  - Whisky
+  - 핑 > Take
+  - BLUEBLACK
+  - SUPERGREEN
+  - RE:D
+  - You are so pretty
 데카당
+  - é
+  - Space Brothers / You And I
+  - Lingu / Talus
 이십사일
 정우
 검정치마
@@ -14,33 +34,107 @@
   - Romance is a Bonus Book OST Part.5 (로맨스는 별책부록 OST Part.5)
   - DREAM LIKE ME
   - Fruit Fly
+  - Good Luck To You, Girl Scout!
 쏜애플
 리도어
 주혜린
 오이스터즈
+  - FATPIG
+  - FATPIG (Fat Hamster & KANG New REMIX)
 설 = SURL
   - Cheering song for you
   - GREAT SEOUL INVASION Section 6
 김승주
+  - CATCH
+  - 고시엔
+  - Shonen Manga vol 0.2
+  - exchange - student
+  - VC//VRS
 봉제인간
+  - Adeung-badeung / 100
+  - Know You Did / Say Yes
 지소쿠리클럽 = jisokuryClub + JISOKURY
 혁오
+  - Panda Bear
+  - Entourage MIXTAPE #1
+  - Gang Gang Schiele (Superorganism Remix)
+  - NOWHERE MAN
+  - Christmas Tears
 솔루션스
   - Love is for Suckers OST Part.1
   - More than me now〈Sanullim's 50th anniversary collaboration album〉
   - Wild Flower (Kim Seong-geun's Winter Vacation X THE SOLUTIONS)
   - Burn to Win (Original Soundtrack) Part. 4
-찰리빈웍스
+  - NO PROBLEM!
+  - BEAUTIFUL
+  - Thumbs Up
+  - MOOD FOR LOVE
+  - SIGNATURE
+  - TIME
+찰리빈웍스 [＃MOREYOUNGZOO, CHARLIE BEAN WORKS!]
 오월오일
+  - SAK
+  - Make & Shake #04
+  - Peace
 이승윤 [0집, 역성]
 카디
 산보
 알레프
   - Would you?
+  - 1
+  - 1 (remake)
+  - 좀 예민해도 괜찮아
+  - On and On
+  - City Poems
+  - HwaeHwae
+  - Mild Jazzbox
+  - Forest of Tigers
+  - 21' Archive
+  - Sleep, by the sea
+  - Daisy
+  - girl in red
+  - S.O.S
+  - Schadenfreude
+  - Hero
+  - mirrors
+  - how do you feel
+  - Rainbow
+  - Snow White
+  - When You Die
+  - T
+  - Cotton Candy Hurricane
+  - When we have time
+  - Love Riddles
+  - Hotel Loveshine
+  - Philosophy
+  - Letter
+  - My Happy Ending
+  - Natural I
+  - Natural II
+  - Renaissance
+  - Limbo
+  - Synopsis
+  - Glacier Blue
+  - School Day Nostalgia
+  - 사탕가루
+  - faff
+  - A Dream Unfinished
+  - Firefly
+  - And, the end
+  - I knew it
+  - this
+  - Dogme 95
+  - Pygmalion & Galatea
 까치산
   - KACHISAN (Japanese Ver.)
-토카이
+  - Dial
+  - TEATIME
+토카이 [burning., shining.]
 초록불꽃소년단
+  - 자살소년
+  - She Walked Away
+  - No Brain 30th Anniversary
+  - Fartist
 극동아시아타이거즈
 실리카겔
   - Space Angel
@@ -51,6 +145,9 @@
   - 멜로가 체질 Be melodramatic OST Part 2
   - Fairy Castor X Viking
   - Dream OST
+  - Attack! (JPN ver.)
+  - Yumi's Cells 3
+  - 1126611
 한로로
   - Like my groove
   - So Nice (GMF Theme Song)
@@ -65,13 +162,44 @@
   - The Other Side
   - Close To You (From A Hundred Memories)
   - Stuck (feat. Yerin Baek)
+  - tellusboutyourself (Remixes)
+  - Pisces
+  - New Year
+  - I MET PEEJAY
+  - Flash and Core
 새소년
   - Onstage Digging Club Seoul THEME 05
   - Remember! (TOWA TEI REMIX)
+  - <NOW>
+  - 〈NOW〉 (English Deluxe)
 잔나비
-터치드
-튜스데이비치클럽
+  - 두번째 스무살
+  - Ex-girlfriend Club
+  - 디어 마이 프렌즈
+  - Drinking Solo
+  - Sound of Music
+  - LOVE (로켓트)
+  - Pole Dance(봉춤을 추네)
+  - 식샤를 합시다2
+  - She (Hidden Track No.V
+  - Good Boy Twist
+  - Made In Christmas
+  - Like when we first met
+  - 로맨스는 별책부록 OST Part.1
+  - Love Spoiler OST
+  - 한밤의 뮤직
+  - 도포자락 휘날리며
+  - pony
+  - Dream is Beautiful
+  - Summer Vacation Edition
+터치드 [Purple, Yellow Supernova Remnant]
+튜스데이비치클럽 [Color, Forever]
 윤지영
+  - My luv
+  - Blossom with Love
+  - The Myth Of Sisyphus
 더 발룬티어스
-wave to earth
-O.O.O
+  - New Plant
+  - "L"
+wave to earth [0.1 flaws and all., summer flows 0.02, wave 0.01]
+O.O.O [HOME, GARDEN, PLAYGROUND]

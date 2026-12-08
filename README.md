@@ -107,8 +107,8 @@ The Offspring
 | `- Broadway Cast Recording` | Leave out every release whose title contains this text (here `American Idiot - The Original Broadway Cast Recording`) |
 | `- Nimrod > Prosthetic Head` | Leave out the song "Prosthetic Head" from the release "Nimrod" |
 
-- Matching ignores case, and a part of the title is enough.
-- Excluded releases and songs are removed before duplicates are checked, as if they had never been released.
+- Matching ignores case. If a release (or song) has exactly the title you wrote, only that one matches; otherwise a part of the title is enough. So `- 1` leaves out only a release named `1`, not `1 (remake)`. Release names in `[ ]` follow the same rule.
+- Releases and songs are left out after duplicates are worked out. So when you leave out an album, its pre-release singles, which were dropped as duplicates of the album, stay out too.
 - `--dry-run` marks them as `지정 제외` (excluded by you), and warns about an entry that matches nothing.
 
 ### Be careful with names
