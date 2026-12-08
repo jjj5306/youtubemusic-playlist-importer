@@ -1,0 +1,9 @@
+# YouTube Music login headers (account cookies) - never commit
+config.json
+
+# local virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
