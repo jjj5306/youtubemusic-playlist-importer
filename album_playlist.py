@@ -103,7 +103,51 @@ def parse_spec(line: str) -> dict:
     name = m["name"].strip()
     queries = [q.strip() for q in (m["queries"] or name).split("+") if q.strip()]
     only = [o.strip() for o in (m["only"] or "").split(",") if o.strip()]
-    return {"name": name, "queries": queries, "only": only}
+    return {"name": name, "queries": queries, "only": only, "exclude": []}
+
+
+def read_artist_file(path: str) -> list[dict]:
+    """One artist per line; `#` lines are comments. A `- ` line under an
+    artist excludes a release (`- 제목`) or one song (`- 제목 > 곡`)."""
+    specs = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("- "):
+            if not specs:
+                sys.exit(f"제외 줄 위에 아티스트가 없습니다: {line}")
+            release, _, track = line[2:].partition(" > ")
+            specs[-1]["exclude"].append({"release": release.strip(), "track": track.strip(), "line": line})
+        else:
+            specs.append(parse_spec(line))
+    return specs
+
+
+def apply_excludes(spec: dict, releases: list[dict]) -> list[dict]:
+    """Drop excluded releases and songs before duplicates are worked out, as if
+    they were never released. Returns the releases left."""
+    def hit(text, pattern):
+        return pattern.casefold() in text.casefold()
+
+    used = set()
+    left = []
+    for r in releases:
+        r["excluded"] = []
+        rules = [e for e in spec["exclude"] if hit(r["title"], e["release"])]
+        if any(not e["track"] for e in rules):
+            used |= {e["line"] for e in rules if not e["track"]}
+            continue
+        for t in r["tracks"]:
+            match = [e for e in rules if hit(t["title"], e["track"])]
+            used |= {e["line"] for e in match}
+            (r["excluded"] if match else []).append(t)
+        r["tracks"] = [t for t in r["tracks"] if t not in r["excluded"]]
+        left.append(r)
+    for e in spec["exclude"]:
+        if e["line"] not in used:
+            print(f"경고: {spec['name']}의 제외 항목에 맞는 발매작·곡이 없습니다: {e['line']}")
+    return left
 
 
 def name_key(name: str):
@@ -288,6 +332,7 @@ def plan_artist(auth, spec: dict, include_singles: bool) -> dict:
         releases = [r for r in releases if any(o.casefold() in r["title"].casefold() for o in spec["only"])]
     for r in releases:
         r["tracks"] = album_tracks(yt, r["browseId"])
+    releases = apply_excludes(spec, releases)
     releases = sort_releases(yt, releases)
     filter_tracks(releases)
     return {**spec, "found": [a["artist"] for a in found], "releases": releases}
@@ -303,8 +348,8 @@ def print_plan(plans: list[dict]) -> list[str]:
             if r["kept"]:
                 print(f"  [{when:<10}] {r['kind']:<6} {r['title']}  ({len(r['kept'])}곡)")
             else:
-                print(f"  [{when:<10}] {r['kind']:<6} {r['title']}  (전부 inst·중복이라 제외)")
-            for label, key in (("inst", "inst"), ("중복", "dups")):
+                print(f"  [{when:<10}] {r['kind']:<6} {r['title']}  (전부 제외)")
+            for label, key in (("지정", "excluded"), ("inst", "inst"), ("중복", "dups")):
                 for t in r[key]:
                     print(f"      - {label} 제외: {t['title']}")
             video_ids += [t["videoId"] for t in r["kept"]]
@@ -365,11 +410,9 @@ def main():
     if not args.playlist:
         ap.error("플레이리스트 이름을 넣으세요.")
 
-    lines = list(args.artists)
+    specs = [parse_spec(a) for a in args.artists]
     if args.file:
-        lines += [l for l in Path(args.file).read_text(encoding="utf-8").splitlines()
-                  if l.strip() and not l.lstrip().startswith("#")]
-    specs = [parse_spec(l) for l in lines]
+        specs += read_artist_file(args.file)
     if not specs:
         ap.error("아티스트를 하나 이상 넣으세요.")
     if not args.input_order:

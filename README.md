@@ -72,7 +72,7 @@ The first argument is the playlist name, followed by the artists. If your librar
 
 | Option | What it does |
 |---|---|
-| `-f FILE` | Read artists from a file (one per line; lines starting with `#` are ignored) |
+| `-f FILE` | Read artists from a file (one per line; lines starting with `#` are ignored; see [Leaving out releases or songs](#leaving-out-releases-or-songs)) |
 | `--input-order` | Keep the artists in the order you gave, instead of sorting by name |
 | `--no-singles` | Leave out singles; only albums and EPs |
 | `--dry-run` | Do not touch any playlist; only print what goes in and what is left out |
@@ -91,6 +91,26 @@ Each name is matched to the top artist in a YouTube Music search. When the searc
 | `지소쿠리클럽 = jisokuryClub + JISOKURY` | Merge two channels (e.g. before and after a rename) into one artist |
 | `이승윤 [0집, 역성]` | Only releases whose title contains "0집" or "역성" |
 
+### Leaving out releases or songs
+
+In an artist file, lines starting with `- ` right under an artist leave out some of that artist's releases or songs. Use it for soundtracks, collaborations or songs sung by someone else.
+
+```text
+Green Day
+  - Nimrod > Prosthetic Head
+  - Broadway Cast Recording
+The Offspring
+```
+
+| Entry | Meaning |
+|---|---|
+| `- Broadway Cast Recording` | Leave out every release whose title contains this text (here `American Idiot - The Original Broadway Cast Recording`) |
+| `- Nimrod > Prosthetic Head` | Leave out the song "Prosthetic Head" from the release "Nimrod" |
+
+- Matching ignores case, and a part of the title is enough.
+- Excluded releases and songs are removed before duplicates are checked, as if they had never been released.
+- `--dry-run` marks them as `지정 제외` (excluded by you), and warns about an entry that matches nothing.
+
 ### Be careful with names
 
 - **Check the matches with `--dry-run`.** It prints which artist each name was matched to, like `이십사일 → 24th`.
@@ -102,7 +122,7 @@ Each name is matched to the top artist in a YouTube Music search. When the searc
 ### 1. What goes in
 
 - Every **album, EP and single** on the artist's page. Add `--no-singles` to leave singles out.
-- Soundtracks and compilations on the artist's page go in too, even if they are mostly other artists' songs. Check with `--dry-run` first, and pick releases with `[ ]` if needed.
+- Soundtracks and compilations on the artist's page go in too, even if they are mostly other artists' songs. Check with `--dry-run` first, and pick releases with `[ ]` or leave some out with `- ` lines if needed.
 
 ### 2. Order
 
