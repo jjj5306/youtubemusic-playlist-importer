@@ -2,7 +2,7 @@
 
 Usage:
     python album_playlist.py --setup                      # first login (headers from F12)
-    python album_playlist.py "아이유 정주행" 아이유          # one artist
+    python album_playlist.py "Green Day" "Green Day"        # one artist
     python album_playlist.py "인디밴드" 혁오 잔나비 새소년    # artists in 가나다 order
     python album_playlist.py "인디밴드" -f artists.txt      # artists from a file
     python album_playlist.py "인디밴드" -f artists.txt --input-order --dry-run

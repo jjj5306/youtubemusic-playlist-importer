@@ -1,18 +1,22 @@
-# 앨범 통째 플레이리스트 만들기
+# YouTube Music Playlist Importer
 
-아티스트 이름을 넣으면, 그 아티스트의 정규 앨범·EP·싱글을 발매 순서대로(앨범 안에서는 트랙 순서대로) 유튜브 뮤직 플레이리스트 하나에 넣습니다. 여러 아티스트를 한 플레이리스트에 넣을 수 있고, inst 곡은 빼고, 여러 앨범에 겹쳐 실린 곡은 한 번만 넣습니다. 자세한 규칙은 아래 [기본 동작](#기본-동작)에 정리했습니다.
+English | [한국어](README.ko.md)
 
-## 예시
+Give it some artist names, and it puts every album, EP and single of those artists into one YouTube Music playlist, in release order (and in track order inside each album). You can put many artists into one playlist. Instrumental tracks are skipped, and a song that appears on several releases goes in only once. The exact rules are in [How it works](#how-it-works).
 
-여러 인디 아티스트의 앨범을 이 방식으로 모은 플레이리스트입니다. 아티스트 목록은 [인디밴드.txt](인디밴드.txt)에 있습니다.
+Made for people who listen to albums from start to finish, not on shuffle.
 
-- 인디밴드: https://music.youtube.com/playlist?list=PLFBynJ2fJNy0
+## Example
 
-## 설치
+A playlist built this way from the albums of Korean indie bands. The artist list is in [인디밴드.txt](인디밴드.txt).
 
-유튜브 뮤직 접근에는 [ytmusicapi](https://github.com/sigma67/ytmusicapi)(오픈소스 라이브러리)를 씁니다. 이 폴더 안의 가상환경 `.venv`에 설치해서, 컴퓨터의 다른 파이썬 환경과 섞이지 않게 합니다.
+- 인디밴드 (Indie bands): https://music.youtube.com/playlist?list=PLFBynJ2fJNy0
 
-`.venv`가 이미 있으면 설치 단계는 건너뜁니다. 처음 설치하거나 다른 컴퓨터로 옮겼다면 이 폴더에서 아래 두 명령을 실행합니다.
+## Install
+
+The tool talks to YouTube Music through [ytmusicapi](https://github.com/sigma67/ytmusicapi), an open source library. Install it into a virtual environment `.venv` inside this folder, so it stays apart from your other Python setups.
+
+Skip this if `.venv` already exists. For a first install, or on another computer, run these two commands in this folder:
 
 ```powershell
 python -m venv .venv
@@ -22,116 +26,118 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-이후 명령을 실행하기 전에 가상환경을 켭니다. 켠 뒤에는 이 README의 `python` 명령이 모두 가상환경의 파이썬으로 실행됩니다.
+Before running the tool, turn the virtual environment on. After that, every `python` command in this README runs with the environment's Python.
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-`requirements.txt`는 ytmusicapi 버전을 1.12.4로 고정합니다. 스크립트가 라이브러리의 내부 함수를 일부 쓰기 때문에, 버전을 올릴 때는 `--dry-run`으로 먼저 동작을 확인하세요.
+On macOS or Linux, use `.venv/bin/pip` and `source .venv/bin/activate` instead.
 
-## 최초 로그인
+`requirements.txt` pins ytmusicapi to 1.12.4. The script uses some of the library's internal functions, so when you upgrade it, check that things still work with `--dry-run` first.
 
-1. 브라우저에서 https://music.youtube.com 에 로그인하고 F12를 누릅니다.
-2. Network 탭의 필터에 `browse`를 입력하고, 왼쪽 메뉴(둘러보기, 보관함 등)를 클릭합니다. 새로고침만 하면 요청이 나타나지 않습니다.
-3. 목록에 나타난 `browse?prettyPrint=false`(POST) 요청을 클릭하고, Request Headers를 통째로 복사합니다. 마우스로 드래그해서 복사해도 됩니다.
-4. 아래 명령을 실행합니다.
+## First login
+
+1. Sign in to https://music.youtube.com in your browser and press F12.
+2. In the Network tab, type `browse` in the filter box, then click a menu on the left (Explore, Library, …). Just reloading the page does not send the request.
+3. Click the `browse?prettyPrint=false` (POST) request that shows up, and copy all of its Request Headers. Selecting them with the mouse and copying works too.
+4. Run:
 
 ```powershell
 python album_playlist.py --setup
 ```
 
-클립보드에 헤더가 있으면 그대로 쓸지 묻습니다. 클립보드를 쓰지 않으면 헤더를 터미널에 붙여 넣고, 빈 줄에서 Enter를 한 번 더 누릅니다.
+If the headers are on your clipboard, it asks whether to use them. Otherwise paste the headers into the terminal and press Enter once more on an empty line.
 
-스크립트가 헤더를 정리해서 로그인을 확인한 뒤 `config.json`을 만들고, 이후에는 이 파일로 모든 작업을 합니다. `config.json`이 없는 상태에서 재생목록 명령을 실행하면 이 과정부터 진행합니다.
+The script cleans up the headers, checks that the login works, and writes `config.json`. Everything after that uses this file. If you run a playlist command without `config.json`, it starts with this step.
 
-- `config.json`에는 계정 쿠키가 들어 있으므로 다른 사람과 공유하지 마세요.
-- 로그아웃하거나 쿠키가 만료되면 `--setup`을 다시 실행합니다.
+- `config.json` holds your account cookies. Do not share it. It is in `.gitignore`.
+- If you sign out or the cookies expire, run `--setup` again.
 
-## 사용법
+## Usage
 
 ```powershell
-python album_playlist.py "아이유 정주행" 아이유
+python album_playlist.py "Green Day - Every Album" "Green Day"
 ```
 
 ```powershell
-python album_playlist.py "인디밴드" 혁오 잔나비 새소년
+python album_playlist.py "Punk" "Green Day" "The Offspring" "blink-182"
 ```
 
 ```powershell
-python album_playlist.py "인디밴드" -f 인디밴드.txt --dry-run
+python album_playlist.py "Punk" -f artists.txt --dry-run
 ```
 
-첫 번째 인자는 재생목록 이름이고, 그 뒤에 아티스트를 나열합니다. 내 보관함에 같은 이름의 재생목록이 있으면 비우고 다시 채우고, 없으면 새로 만듭니다.
+The first argument is the playlist name, followed by the artists. If your library already has a playlist with that name, the tool empties it and fills it again. Otherwise it creates a new one.
 
-| 옵션 | 설명 |
+| Option | What it does |
 |---|---|
-| `-f 파일` | 아티스트 목록 파일 (한 줄에 한 팀, `#`으로 시작하는 줄은 무시) |
-| `--input-order` | 가나다순 대신 입력한 순서대로 아티스트를 배치 |
-| `--no-singles` | 싱글은 빼고 정규 앨범과 EP만 넣음 |
-| `--dry-run` | 재생목록을 건드리지 않고, 들어갈 곡과 빠지는 곡만 출력 |
-| `--privacy` | 새로 만들 때의 공개 범위: `PRIVATE`(기본) / `UNLISTED` / `PUBLIC` |
-| `-y` | 확인 질문 없이 진행 |
-| `--setup` | 로그인 헤더로 `config.json` 만들기 |
+| `-f FILE` | Read artists from a file (one per line; lines starting with `#` are ignored) |
+| `--input-order` | Keep the artists in the order you gave, instead of sorting by name |
+| `--no-singles` | Leave out singles; only albums and EPs |
+| `--dry-run` | Do not touch any playlist; only print what goes in and what is left out |
+| `--privacy` | Visibility of a new playlist: `PRIVATE` (default) / `UNLISTED` / `PUBLIC` |
+| `-y` | Do not ask for confirmation |
+| `--setup` | Create `config.json` from your login headers |
 
-### 아티스트 표기
+### Writing artist names
 
-아티스트 이름은 유튜브 뮤직에서 검색한 결과의 1순위 아티스트로 연결됩니다. 검색이 엉뚱한 아티스트로 연결되거나 여러 채널을 합쳐야 할 때는 아래처럼 적습니다.
+Each name is matched to the top artist in a YouTube Music search. When the search finds the wrong artist, or one band is split over several channels, write it like this:
 
-| 표기 | 의미 |
+| Entry | Meaning |
 |---|---|
-| `혁오` | '혁오'로 검색한 1순위 아티스트 |
-| `설 = SURL` | 'SURL'로 검색해서 찾되, 정렬과 출력에는 '설'이라는 이름을 씀 |
-| `지소쿠리클럽 = jisokuryClub + JISOKURY` | 두 채널(예: 개명 전후)의 발매작을 합쳐 한 팀으로 처리 |
-| `이승윤 [0집, 역성]` | 제목에 '0집' 또는 '역성'이 들어간 발매작만 넣음 |
+| `Green Day` | The top artist when searching "Green Day" |
+| `설 = SURL` | Search for "SURL", but show and sort it as "설" |
+| `지소쿠리클럽 = jisokuryClub + JISOKURY` | Merge two channels (e.g. before and after a rename) into one artist |
+| `이승윤 [0집, 역성]` | Only releases whose title contains "0집" or "역성" |
 
-### 검색할 때 조심할 점
+### Be careful with names
 
-- **미리보기로 연결 결과를 꼭 확인하세요.** `--dry-run`을 실행하면 `이십사일 → 24th`처럼 각 검색어가 어느 아티스트로 연결됐는지 출력합니다.
-- **밴드의 실제 이름으로 검색하세요.** 영문 표기는 같은 이름의 다른 아티스트와 겹치기 쉽습니다. 예를 들어 '이십사일'로 검색하면 밴드 하나만 나오지만, '24th'로 검색하면 같은 이름의 채널이 여러 개 나옵니다.
-- **한 팀이 여러 이름으로 표기될 수 있습니다.** 'HYUKOH', '혁오 HYUKOH', 'HYUKOH & 落日飛車 Sunset Rollercoaster'처럼 표기가 달라도 같은 아티스트 채널에 묶여 있으면 모두 들어갑니다. 개명 등으로 채널 자체가 나뉘어 있으면 `=`과 `+`로 합쳐야 합니다.
+- **Check the matches with `--dry-run`.** It prints which artist each name was matched to, like `이십사일 → 24th`.
+- **Search by the band's real name.** A romanized or translated name easily collides with other artists. For example, searching "이십사일" finds just the one band, while "24th" finds several channels with that name.
+- **One band can be credited in several ways.** "HYUKOH", "혁오 HYUKOH" and "HYUKOH & 落日飛車 Sunset Rollercoaster" are all included as long as YouTube Music ties them to the same artist channel. If the channel itself is split (after a rename, for example), merge them with `=` and `+`.
 
-## 기본 동작
+## How it works
 
-### 1. 넣는 앨범
+### 1. What goes in
 
-- 아티스트 페이지에 있는 **정규 앨범, EP, 싱글**을 모두 넣습니다. 싱글을 빼려면 `--no-singles`를 붙입니다.
-- 아티스트 페이지에 있는 발매작은 OST나 컴필레이션이라도 그대로 들어갑니다. 다른 가수의 곡이 대부분인 앨범이 섞여 있을 수 있으니 `--dry-run`으로 먼저 확인하세요. 필요하면 `[ ]` 표기로 넣을 앨범을 지정합니다.
+- Every **album, EP and single** on the artist's page. Add `--no-singles` to leave singles out.
+- Soundtracks and compilations on the artist's page go in too, even if they are mostly other artists' songs. Check with `--dry-run` first, and pick releases with `[ ]` if needed.
 
-### 2. 순서
+### 2. Order
 
-- **아티스트 순서:** 이름의 가나다순으로 배치합니다. 한글 이름을 먼저 두고, 그 뒤에 영문 이름을 알파벳순으로 둡니다. `--input-order`를 붙이면 입력한 순서를 따릅니다.
-- **아티스트 안의 순서:** 오래된 발매작부터 넣고, 앨범 안에서는 원래 트랙 순서를 그대로 지킵니다.
-- 유튜브 뮤직은 발매 연도만 알려 줍니다. 같은 해에 여러 장이 나왔다면 첫 트랙의 게시일로 순서를 정합니다.
-  - 게시일이 발매 연도와 다르면(예전 앨범을 나중에 올린 경우) 날짜를 믿지 않고, 아티스트 페이지에서 바로 앞에 나열된 발매작 다음 자리에 둡니다.
-  - 같은 날 나온 발매작끼리는 곡 수가 적은 쪽을 먼저 나온 것으로 봅니다. 원판과 디럭스판이 같은 날 나온 경우에 원판을 앞에 두기 위해서입니다.
+- **Artists:** sorted by name. Korean (Hangul) names come first in 가나다 order, then Latin names in alphabetical order. With `--input-order`, the order you gave is kept.
+- **Inside an artist:** oldest release first, and each album keeps its own track order.
+- YouTube Music only tells the release year. When an artist has several releases in one year, the upload date of the first track decides the order.
+  - If that date is in a different year (an old album uploaded later), it is not trusted, and the release goes right after the one listed before it on the artist page.
+  - Releases on the same day: the one with fewer tracks counts as earlier, so an original comes before its deluxe edition.
 
-### 3. inst 제외
+### 3. No instrumentals
 
-제목에 `Inst`, `Inst.`, `Instrumental`, `반주`가 들어간 곡과, 단독으로 쓰인 대문자 `MR`이 들어간 곡을 뺍니다.
+Tracks whose title contains `Inst`, `Inst.`, `Instrumental` or `반주` (Korean for backing track), or a standalone uppercase `MR`, are left out.
 
-| 제목 | 결과 |
+| Title | Result |
 |---|---|
-| `좋은 날 (inst)`, `Dream (Inst.)`, `미아 (Instrumental)` | 제외 |
-| `Good day (MR)`, `좋은 날 [MR]` | 제외 |
-| `MR.MILES`, `Mr. Chu`, `Instinct` | 유지 |
+| `좋은 날 (inst)`, `Dream (Inst.)`, `미아 (Instrumental)` | left out |
+| `Good day (MR)`, `좋은 날 [MR]` | left out |
+| `MR.MILES`, `Mr. Chu`, `Instinct` | kept |
 
-### 4. 겹치는 곡 처리
+### 4. Songs on several releases
 
-같은 곡이 여러 발매작에 실려 있으면 **한 번만** 넣습니다. 겹치는 곡이 있으면 아래 순서대로 판단합니다.
+A song that appears on several releases goes in **only once**, decided in this order:
 
-1. **모음집·재발매반은 통째로 뺍니다.** 앞서 나온 발매작들의 곡으로만 이루어진 앨범이 여기에 해당합니다.
-   - 예: 알레프의 `XYZ`는 앞서 나온 `X`, `Y`, `Z`의 곡을 모은 앨범이므로 빠지고, `X`, `Y`, `Z`가 남습니다.
-2. **선공개 싱글·EP는 통째로 뺍니다.** 싱글이나 EP의 곡이 모두 나중에 나온 한 발매작에 다시 실렸다면 그 싱글·EP는 빠집니다.
-   - 예: 설(SURL)의 싱글 `Around (한바퀴)`는 정규 앨범 `of us`에 실렸으므로 빠집니다.
-3. **일부만 겹치면 곡 단위로 뺍니다.** 남길 곳을 아래 우선순위로 정하고, 나머지 발매작에서는 그 곡만 뺍니다.
-   - 정규 앨범 > EP > 싱글: 싱글·EP 쪽의 곡을 먼저 뺍니다.
-     - 예: 실리카겔 EP `Machine Boy`의 곡 5개는 정규 앨범 `POWER ANDRE 99`에 남고, EP에는 나머지 1곡만 남습니다.
-   - 같은 종류끼리는 먼저 나온 원래 발매작에 남깁니다.
-     - 예: 알레프 `Synopsis`에 다시 실린 곡들은 원래 앨범인 `Philosophy`와 `Renaissance`에 남고, `Synopsis`에는 새 곡 1곡만 남습니다.
-     - 예: 새소년 `<NOW> (English Deluxe)`에 다시 실린 한국어 원곡은 원판 `<NOW>`에 남고, 디럭스판에는 영어 버전만 남습니다.
-4. **라이브 앨범은 중복으로 보지 않습니다.** 앨범 제목에 `Live`나 `라이브`가 있으면 녹음이 다른 별개의 곡으로 보고 모두 넣습니다.
+1. **Compilations and reissues are dropped whole.** That is, an album made only of songs from earlier releases.
+   - e.g. ALEPH's `XYZ` collects the songs of the earlier `X`, `Y` and `Z`, so it is dropped and `X`, `Y`, `Z` stay.
+2. **Pre-release singles and EPs are dropped whole.** If every song of a single or EP shows up again on one later release, the single or EP is dropped.
+   - e.g. SURL's single `Around (한바퀴)` is on the album `of us`, so the single is dropped.
+3. **Partial overlaps are removed song by song.** The song stays in one place, chosen like this, and is removed from the rest:
+   - Album > EP > single: the copy on the single or EP goes first.
+     - e.g. 5 songs of Silica Gel's EP `Machine Boy` stay on the album `POWER ANDRE 99`, and the EP keeps the 1 song left.
+   - Between releases of the same kind, the earlier, original one keeps it.
+     - e.g. ALEPH's `Synopsis` repeats songs from `Philosophy` and `Renaissance`; those stay on the originals, and `Synopsis` keeps its 1 new song.
+     - e.g. SE SO NEON's `<NOW> (English Deluxe)` repeats the Korean originals of `<NOW>`; those stay on `<NOW>`, and the deluxe keeps only the English versions.
+4. **Live albums never count as duplicates.** If an album title contains `Live` or `라이브`, its recordings are different, so all of them go in.
 
-같은 곡인지는 **곡 제목**으로 판단합니다. 유튜브 뮤직은 같은 곡이라도 싱글과 앨범에 각각 다른 ID를 주기 때문입니다. 비교할 때 대소문자, 띄어쓰기, 문장 부호, `(feat. ...)`·`(prod. ...)` 표기는 무시합니다. 반면 `(Remix)`, `(Acoustic Ver.)`처럼 버전을 나타내는 표기가 다르면 다른 곡으로 봅니다.
+Songs are matched by **title**, because YouTube Music gives the same song a different ID on a single and on an album. Case, spacing, punctuation and `(feat. ...)` / `(prod. ...)` credits are ignored. Version tags such as `(Remix)` or `(Acoustic Ver.)` are not, so those versions count as different songs.
 
-`--dry-run`을 실행하면 빠지는 inst 곡과 중복 곡의 목록을 모두 출력하니, 넣기 전에 확인할 수 있습니다.
+`--dry-run` lists every instrumental and duplicate track it leaves out, so you can check before anything is added.
